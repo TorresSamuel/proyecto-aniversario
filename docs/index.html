@@ -59,7 +59,7 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 .gallery-empty p{margin-top:12px;color:var(--muted)}
 .timeline-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
 .timeline-photos figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#191122}
-.timeline-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.timeline-photos a{display:block}.timeline-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#100b18;display:block}
 .timeline-photos figcaption{padding:14px 17px;overflow-wrap:anywhere}
 .timeline-photos time{display:block;color:var(--muted);font-size:.85rem}
 @media(max-width:460px){.nav .wrap{min-height:58px;align-items:center}.links{justify-content:flex-end;flex-wrap:wrap;column-gap:9px;row-gap:2px;padding-block:7px}}
@@ -384,7 +384,152 @@ window.addEventListener("resize",restart);
 // GALERÍA: añade una fila por foto. Usa YYYY-MM-DD para ordenar por fecha.
 // Ejemplo: { fecha:"2026-10-31", src:"fotos/concierto.jpg", titulo:"La noche de AKRIILA", alt:"Descripción de la foto" }
 // Deja fecha vacía si todavía no la sabes. Las fotos sin fecha aparecen al final.
-const galleryPhotos = [];
+const galleryPhotos = [
+  {
+    "src": "galeria-01.jpg",
+    "alt": "Collage de un abrazo en el parque"
+  },
+  {
+    "src": "galeria-16.jpg",
+    "alt": "Un beso en el parque"
+  },
+  {
+    "src": "galeria-02.jpg",
+    "alt": "Collage de un beso en la mejilla"
+  },
+  {
+    "src": "galeria-05.jpg",
+    "alt": "Collage con corazones"
+  },
+  {
+    "src": "galeria-06.jpg",
+    "alt": "Celebración con una torta amarilla"
+  },
+  {
+    "src": "galeria-09.jpg",
+    "alt": "Juntos sobre el césped"
+  },
+  {
+    "src": "galeria-10.jpg",
+    "alt": "Una mirada de cerca"
+  },
+  {
+    "src": "galeria-14.jpg",
+    "alt": "Selfi con fondo rojo"
+  },
+  {
+    "src": "galeria-15.jpg",
+    "alt": "Un abrazo al aire libre"
+  },
+  {
+    "src": "galeria-31.jpg",
+    "alt": "Una selfi con cartas de juego"
+  },
+  {
+    "src": "galeria-32.jpg",
+    "alt": "Un abrazo bajo luces cálidas"
+  },
+  {
+    "src": "galeria-04.jpg",
+    "alt": "Beso bajo luces cálidas"
+  },
+  {
+    "src": "galeria-12.jpg",
+    "alt": "Un beso en una celebración"
+  },
+  {
+    "src": "galeria-13.jpg",
+    "alt": "Una foto familiar de cumpleaños"
+  },
+  {
+    "src": "galeria-11.jpg",
+    "alt": "Una foto de los dos en la pantalla del celular"
+  },
+  {
+    "src": "galeria-17.jpg",
+    "alt": "Una sonrisa en el bus"
+  },
+  {
+    "src": "galeria-18.jpg",
+    "alt": "Beso en la mejilla durante una salida"
+  },
+  {
+    "src": "galeria-30.jpg",
+    "alt": "Una tarde juntos en la mesa"
+  },
+  {
+    "src": "galeria-03.jpg",
+    "alt": "Selfi bajo luces azules"
+  },
+  {
+    "src": "galeria-07.jpg",
+    "alt": "Beso en primer plano"
+  },
+  {
+    "src": "galeria-08.jpg",
+    "alt": "Selfi mejilla con mejilla"
+  },
+  {
+    "src": "galeria-21.jpg",
+    "alt": "El escenario bajo luces rojas"
+  },
+  {
+    "src": "galeria-22.jpg",
+    "alt": "La cantante con el micrófono en alto"
+  },
+  {
+    "src": "galeria-23.jpg",
+    "alt": "Luces rojas y violetas en el escenario"
+  },
+  {
+    "src": "galeria-24.jpg",
+    "alt": "Un momento del concierto con guitarra"
+  },
+  {
+    "src": "galeria-19.jpg",
+    "alt": "Un beso con ropa roja"
+  },
+  {
+    "src": "galeria-20.jpg",
+    "alt": "Selfi frente a una entrada"
+  },
+  {
+    "src": "galeria-25.jpg",
+    "alt": "Selfi en un marco redondeado"
+  },
+  {
+    "src": "galeria-26.jpg",
+    "alt": "Una foto espontánea en la mesa"
+  },
+  {
+    "src": "galeria-27.jpg",
+    "alt": "Un paseo en familia"
+  },
+  {
+    "src": "galeria-28.jpg",
+    "alt": "Una selfi familiar de cerca"
+  },
+  {
+    "src": "galeria-29.jpg",
+    "alt": "Un recuerdo de las 4:42"
+  },
+  {
+    "src": "galeria-33.jpg",
+    "alt": "Un beso junto al ventanal"
+  },
+  {
+    "src": "galeria-34.jpg",
+    "alt": "Selfi junto al ventanal"
+  },
+  {
+    "src": "galeria-35.jpg",
+    "alt": "Un abrazo de noche en la ciudad"
+  },
+  {
+    "src": "galeria-36.jpg",
+    "alt": "Selfi con gafas y chaqueta estampada"
+  }
+];
 function renderTimeline() {
   const entries = galleryPhotos.filter(photo => photo.src).sort((a,b) =>
     (a.fecha || "9999").localeCompare(b.fecha || "9999"));
@@ -403,7 +548,14 @@ function renderTimeline() {
       time.dateTime = photo.fecha;
       caption.append(time);
     }
-    figure.append(image,caption);
+    const link = document.createElement("a");
+    link.href = photo.src;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.setAttribute("aria-label","Ver foto completa: " + image.alt);
+    link.append(image);
+    figure.append(link);
+    if (caption.textContent) figure.append(caption);
     return figure;
   }));
 }
