@@ -670,7 +670,21 @@ if (directUploadConfig.url && location.protocol !== "file:") {
         renderTimeline([...uploadedPhotos, ...repositoryPhotos]);
       }
     });
+    const alvaroPanel = byId("direct-alvaro-upload");
+    await connectGallery({
+      client, panel: alvaroPanel, bucket: "aniversario-nsqk", folder: "alvaro/",
+      onPhotos(photos) {
+        const target = byId("alvaro-private-photos");
+        target.replaceChildren(...photos.map(photo => {
+          const card = element("a", "", "photo");
+          card.href = photo.src; card.target = "_blank"; card.rel = "noopener noreferrer";
+          const image = document.createElement("img"); image.src = photo.src; image.alt = photo.alt; image.loading = "lazy";
+          card.append(image); return card;
+        }));
+      }
+    });
     panel.hidden = false;
+    alvaroPanel.hidden = false;
     previousUpload.hidden = true;
     connectNotes(client);
   }).catch(error => console.warn("No se pudo iniciar la subida directa.", error));
