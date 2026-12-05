@@ -5,7 +5,7 @@ const formats = new Map([
   ['image/gif', 'gif'], ['image/avif', 'avif'], ['image/heic', 'heic'], ['image/heif', 'heif']
 ]);
 
-export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '', requiresAuth = false }) {
+export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '', requiresAuth = false, publicRead = false }) {
   const signIn = panel.querySelector('[data-sign-in]');
   const upload = panel.querySelector('[data-upload]');
   const status = panel.querySelector('[role="status"]');
@@ -57,6 +57,10 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
     const unique = [...new Map(files.map(entry => [entry.path, entry])).values()]
       .sort((left,right) => (right.file.created_at || '').localeCompare(left.file.created_at || ''));
     const photos = await Promise.all(unique.map(async entry => {
+      if (publicRead) {
+        const {data} = storage.getPublicUrl(entry.path);
+        return data?.publicUrl ? {src:data.publicUrl,alt:'Foto de nuestros recuerdos'} : null;
+      }
       const {data,error} = await storage.createSignedUrl(entry.path, 60 * 60);
       return error || !data?.signedUrl ? null : {src:data.signedUrl,alt:'Foto de nuestros recuerdos'};
     }));
@@ -135,12 +139,12 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
   client.auth.onAuthStateChange((_event,session) => {
     setTimeout(async () => {
       await updateSession(session);
-      if (session || !requiresAuth) {
+      if (session || !requiresAuth || publicRead) {
         try { await refresh(); } catch { status.textContent = requiresAuth ? 'No pudimos cargar este álbum todavía.' : 'No pudimos cargar la galería.'; }
       } else onPhotos([]);
     },0);
   });
-  if (current?.session || !requiresAuth) {
+  if (current?.session || !requiresAuth || publicRead) {
     try { await refresh(); } catch { status.textContent = requiresAuth ? 'No pudimos cargar este álbum.' : 'No pudimos cargar la galería.'; }
   } else onPhotos([]);
 }
