@@ -1,0 +1,1 @@
+Las imágenes JPG, PNG, WebP, GIF y AVIF que se añadan aquí aparecen en la galería cuando GitHub Pages publica la actualización.
