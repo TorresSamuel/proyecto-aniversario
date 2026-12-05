@@ -5,7 +5,7 @@ const formats = new Map([
   ['image/gif', 'gif'], ['image/avif', 'avif']
 ]);
 
-export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '' }) {
+export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '', requiresAuth = false }) {
   const signIn = panel.querySelector('[data-sign-in]');
   const upload = panel.querySelector('[data-upload]');
   const status = panel.querySelector('[role="status"]');
@@ -133,12 +133,12 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
   client.auth.onAuthStateChange((_event, session) => {
     setTimeout(async () => {
       await updateSession(session);
-      if (session) {
-        try { await refresh(); } catch { status.textContent = 'No pudimos cargar el álbum todavía.'; }
+      if (session || !requiresAuth) {
+        try { await refresh(); } catch { status.textContent = requiresAuth ? 'No pudimos cargar este álbum todavía.' : 'No pudimos cargar la galería.'; }
       } else onPhotos([]);
     }, 0);
   });
-  if (current?.session) {
-    try { await refresh(); } catch { status.textContent = 'Inicia sesión para cargar este álbum.'; }
+  if (current?.session || !requiresAuth) {
+    try { await refresh(); } catch { status.textContent = requiresAuth ? 'No pudimos cargar este álbum.' : 'No pudimos cargar la galería.'; }
   } else onPhotos([]);
 }
