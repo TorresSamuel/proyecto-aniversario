@@ -623,7 +623,7 @@ if (directUploadConfig.url && location.protocol !== "file:") {
   const previousUpload = document.querySelector(".gallery-upload");
   Promise.all([
     import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm"),
-    import("./galeria-subida.js?v=20261204-privado"),
+    import("./galeria-subida.js?v=20261205-albums"),
     import("./notas.js?v=20261204-privado")
   ]).then(async ([{createClient}, {connectGallery}, {connectNotes}]) => {
     const client = createClient(directUploadConfig.url,directUploadConfig.key);
