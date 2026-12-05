@@ -13,6 +13,22 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
   const picker = upload.elements.photos;
   const submit = upload.querySelector('button[type=submit]');
   const loginButton = signIn.querySelector('button[type=submit]');
+  const emailField = signIn.elements.email;
+  if (emailField && emailField.tagName === 'INPUT') {
+    const selector = document.createElement('select');
+    selector.name = 'email';
+    selector.id = emailField.id;
+    selector.autocomplete = 'username';
+    selector.required = true;
+    selector.innerHTML = '<option value="" selected disabled>Selecciona una cuenta autorizada</option>' +
+      [
+        'Samuelt5387@gmail.com',
+        'Torreslinux2@gmail.com',
+        'rodriguezpovedaval@gmail.com',
+        'danavalentina2711@gmail.com'
+      ].map(email => '<option value="' + email + '">' + email + '</option>').join('');
+    emailField.replaceWith(selector);
+  }
   const storage = client.storage.from(bucket);
   const prefix = folder && !folder.endsWith('/') ? folder + '/' : folder;
   let sessionVersion = 0;
