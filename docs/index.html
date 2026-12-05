@@ -67,7 +67,7 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 #direct-alvaro-upload input{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}
 #direct-alvaro-upload button{justify-self:start}
 #direct-alvaro-upload [data-sign-out]{margin-top:10px}
-#alvaro-private-photos{margin-top:18px}\r\n#direct-nsqk-upload form:not([hidden]){display:grid;gap:10px;max-width:28rem;margin:14px 0}\r\n#direct-nsqk-upload input,#direct-nsqk-upload select{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}\r\n#direct-nsqk-upload button{justify-self:start}\r\n#direct-nsqk-upload [data-sign-out]{margin-top:10px}\r\n#nsqk-private-photos{margin-top:18px}
+#alvaro-private-photos{margin-top:18px}\r\n#direct-nsqk-upload form:not([hidden]){display:grid;gap:10px;max-width:28rem;margin:14px 0}\r\n#direct-nsqk-upload input,#direct-nsqk-upload select{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}\r\n#direct-nsqk-upload button{justify-self:start}\r\n#direct-nsqk-upload [data-sign-out]{margin-top:10px}\r\n#nsqk-private-photos{margin-top:18px}\r\n#direct-akriila-upload form:not([hidden]){display:grid;gap:10px;max-width:28rem;margin:14px 0}\r\n#direct-akriila-upload input,#direct-akriila-upload select{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}\r\n#direct-akriila-upload button{justify-self:start}\r\n#direct-akriila-upload [data-sign-out]{margin-top:10px}\r\n#akriila-private-photos{margin-top:18px}
 .page-notes form{display:grid;gap:10px;margin-top:16px;justify-items:start}
 .page-notes label{width:100%}
 .page-notes input,.page-notes select{display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#100b18;color:inherit;font:inherit;border:1px solid #c9a9ed60}
@@ -145,7 +145,7 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a>
 <div class="section-head"><p class="label">Nuestro archivo</p><h2 class="route-heading" tabindex="-1">Momentos</h2><p>Una canción para volver a cada recuerdo.</p></div>
 <article class="chapter memory-chapter"><div class="chapter-art" aria-hidden="true">31.10</div><div class="chapter-copy"><p class="label"><time datetime="2026-10-31">31 de octubre de 2026</time></p><h3>La noche de AKRIILA</h3><p>El concierto al que fuimos juntos. Guarda aquí la canción que te devuelve a esa noche.</p><a class="btn primary" href="https://orbita-sv-aniversario.wiseghost130.chatgpt.site/#momentos">Dedicarle una canción</a></div></article>
-<div class="memory-form"><h3>Guardar una canción</h3><p><a class="btn" href="https://orbita-sv-aniversario.wiseghost130.chatgpt.site/#momentos">Abrir nuestros recuerdos privados</a></p></div>
+<div class="memory-form"><h3>Guardar una canción</h3><p>Este álbum privado guarda las fotos y recuerdos de la noche de AKRIILA.</p><div id="direct-akriila-upload" class="gallery-upload" hidden><h3>Fotos privadas de AKRIILA</h3><form data-sign-in hidden><label for="akriila-email">Correo autorizado</label><select id="akriila-email" name="email" autocomplete="username" required><option value="" selected disabled>Selecciona una cuenta autorizada</option><option value="Samuelt5387@gmail.com">Samuelt5387@gmail.com</option><option value="Torreslinux2@gmail.com">Torreslinux2@gmail.com</option><option value="rodriguezpovedaval@gmail.com">rodriguezpovedaval@gmail.com</option><option value="danavalentina2711@gmail.com">danavalentina2711@gmail.com</option></select><label for="akriila-password">Contraseña</label><input id="akriila-password" name="password" type="password" autocomplete="current-password" required><button class="btn primary" type="submit">Iniciar sesión</button></form><form data-upload hidden><label for="akriila-files">Elige fotos de este dispositivo</label><input id="akriila-files" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple required><button class="btn primary" type="submit">Guardar fotos de AKRIILA</button></form><p role="status" aria-live="polite"></p><button class="btn" type="button" data-sign-out hidden>Cerrar sesión</button></div><div class="gallery" id="akriila-private-photos" aria-label="Fotos privadas de AKRIILA"></div></div>
 </div></section>
 <section class="section" id="nueve-meses" data-route hidden><div class="wrap"><a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a><div class="section-head"><p class="label">Nuestro archivo</p><h2 class="route-heading" tabindex="-1">El capítulo de los 9 meses</h2></div><figure class="alvaro-video" aria-labelledby="alvaro-video-title">
   <figcaption><p class="label">Para volver a ese momento</p><h3 id="alvaro-video-title">Un recuerdo de los dos</h3></figcaption>
@@ -634,6 +634,20 @@ if (directUploadConfig.url && location.protocol !== "file:") {
         renderTimeline([...uploadedPhotos, ...repositoryPhotos]);
       }
     });
+    const akriilaPanel = byId("direct-akriila-upload");
+    await connectGallery({
+      client, panel: akriilaPanel, bucket: "aniversario-nsqk", folder: "akriila/",
+      onPhotos(photos) {
+        const target = byId("akriila-private-photos");
+        target.replaceChildren(...photos.map(photo => {
+          const card = element("a", "", "photo");
+          card.href = photo.src; card.target = "_blank"; card.rel = "noopener noreferrer";
+          const image = document.createElement("img"); image.src = photo.src; image.alt = photo.alt; image.loading = "lazy";
+          card.append(image); return card;
+        }));
+      }
+    });
+    akriilaPanel.hidden = false;
     const nsqkPanel = byId("direct-nsqk-upload");
     await connectGallery({
       client, panel: nsqkPanel, bucket: "aniversario-nsqk", folder: "nsqk/",
