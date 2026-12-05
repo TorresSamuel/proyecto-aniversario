@@ -54,10 +54,19 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 .alvaro-video figcaption{padding:clamp(20px,4vw,37px)}.alvaro-video .label{margin-bottom:10px}.video-stage{display:grid;place-items:center;padding:clamp(0px,2vw,22px);background:radial-gradient(ellipse at 50% 55%,#39204c,#0d0915 80%)}
 .video-stage video{display:block;width:auto;max-width:100%;max-height:min(70svh,650px);background:#0b0912;border-radius:10px}
 @media(max-width:620px){.video-stage{padding:0}.video-stage video{width:100%;max-height:65svh;border-radius:0}}
+.memory-gallery{background:radial-gradient(ellipse at 85% 12%,#32204d,transparent 56%),#100b18}
+.gallery-empty{padding:clamp(24px,6vw,58px);border:1px dashed #c9a9ed70;border-radius:18px;background:#181022}
+.gallery-empty p{margin-top:12px;color:var(--muted)}
+.timeline-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
+.timeline-photos figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#191122}
+.timeline-photos img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.timeline-photos figcaption{padding:14px 17px;overflow-wrap:anywhere}
+.timeline-photos time{display:block;color:var(--muted);font-size:.85rem}
+@media(max-width:460px){.nav .wrap{min-height:58px;align-items:center}.links{justify-content:flex-end;flex-wrap:wrap;column-gap:9px;row-gap:2px;padding-block:7px}}
 </style>
 </head>
 <body>
-<header class="nav"><nav class="wrap" aria-label="Navegación principal"><a class="brand" href="#inicio" aria-label="Samuel y Valentina, inicio">S <span>✦</span> V</a><div class="links"><a href="#musica">Música</a><a href="#boletas">Boletas</a><a href="#cartas">Cartas</a><a href="#momentos">Momentos</a><a href="#nueve-meses">9 meses</a></div></nav></header>
+<header class="nav"><nav class="wrap" aria-label="Navegación principal"><a class="brand" href="#inicio" aria-label="Samuel y Valentina, inicio">S <span>✦</span> V</a><div class="links"><a href="#musica">Música</a><a href="#boletas">Boletas</a><a href="#cartas">Cartas</a><a href="#galeria">Galería</a><a href="#momentos">Momentos</a><a href="#nueve-meses">9 meses</a></div></nav></header>
 <main>
 <section class="hero" id="inicio" data-route><div class="wrap">
 <div class="hero-copy"><p class="label">Samuel &amp; Valentina</p><h1 class="route-heading" tabindex="-1">Primer <em>aniversario</em></h1><p class="lede">Un año contigo. Y todavía me hace ilusión todo lo que nos queda por vivir.</p><div class="clock" id="clock">Un año juntos ♡</div><nav class="route-menu" aria-label="Apartados del aniversario">
@@ -66,6 +75,7 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <a class="route-card" href="#cartas"><span class="route-icon" aria-hidden="true">♡</span><span><strong>Cartas</strong><small>Palabras para guardar</small></span></a>
 <a class="route-card" href="#nueve-meses"><span class="route-icon" aria-hidden="true">◒</span><span><strong>9 meses</strong><small>La etapa de Álvaro Díaz</small></span></a>
 <a class="route-card" href="#momentos"><span class="route-icon" aria-hidden="true">✧</span><span><strong>Momentos</strong><small>Recuerdos con canción</small></span></a>
+<a class="route-card" href="#galeria"><span class="route-icon" aria-hidden="true">▧</span><span><strong>Galería</strong><small>Nuestra historia en fotos</small></span></a>
 </nav></div>
 <div class="art" aria-hidden="true"><canvas id="heart"></canvas><span class="art-note">NUESTRA ÓRBITA ✧</span></div>
 </div></section>
@@ -82,6 +92,12 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <section class="section archive" id="cartas" data-route hidden><div class="wrap"><a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a><div class="section-head"><p class="label">Archivo de cartas</p><h2 class="route-heading" tabindex="-1">Todo lo que te escribiría</h2><p>Palabras para guardar y volver a leer cuando quieras.</p></div>
 <div class="filters"><input id="search" type="search" placeholder="Buscar una carta…" aria-label="Buscar una carta"><select id="filter" aria-label="Filtrar por tema"><option value="">Todos los temas</option></select></div>
 <div class="letters" id="letters"></div><p class="empty" id="empty" role="status" hidden>No encontré cartas con esa búsqueda.</p>
+</div></section>
+<section class="section memory-gallery" id="galeria" data-route hidden><div class="wrap">
+<a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a>
+<div class="section-head"><p class="label">Samuel &amp; Valentina</p><h2 class="route-heading" tabindex="-1">Galería</h2><p>Nuestra historia en fotos, desde los primeros recuerdos hasta los más recientes.</p></div>
+<div class="gallery-empty" id="timeline-empty"><h3>Las fotos vendrán pronto</h3><p>Aquí iremos guardando los momentos que queremos volver a mirar.</p></div>
+<div class="timeline-photos" id="timeline-photos"></div>
 </div></section>
 <section class="section memory" id="momentos" data-route hidden><div class="wrap">
 <a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a>
@@ -364,6 +380,34 @@ function restart() {
 motion.addEventListener("change",restart);
 window.addEventListener("resize",restart);
 
+
+// GALERÍA: añade una fila por foto. Usa YYYY-MM-DD para ordenar por fecha.
+// Ejemplo: { fecha:"2026-10-31", src:"fotos/concierto.jpg", titulo:"La noche de AKRIILA", alt:"Descripción de la foto" }
+// Deja fecha vacía si todavía no la sabes. Las fotos sin fecha aparecen al final.
+const galleryPhotos = [];
+function renderTimeline() {
+  const entries = galleryPhotos.filter(photo => photo.src).sort((a,b) =>
+    (a.fecha || "9999").localeCompare(b.fecha || "9999"));
+  byId("timeline-empty").hidden = entries.length > 0;
+  const formatter = new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeZone:"UTC"});
+  byId("timeline-photos").replaceChildren(...entries.map(photo => {
+    const figure = element("figure","");
+    const image = document.createElement("img");
+    image.src = photo.src;
+    image.alt = photo.alt || photo.titulo || "";
+    image.loading = "lazy";
+    const caption = element("figcaption",photo.titulo || "");
+    const date = Date.parse(photo.fecha);
+    if (Number.isFinite(date)) {
+      const time = element("time",formatter.format(date));
+      time.dateTime = photo.fecha;
+      caption.append(time);
+    }
+    figure.append(image,caption);
+    return figure;
+  }));
+}
+renderTimeline();
 
 const routes = new Map([...document.querySelectorAll("[data-route]")].map(section => [section.id,section]));
 function showRoute(moveFocus = false) {
