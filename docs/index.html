@@ -59,6 +59,17 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 .gallery-empty p{margin-top:12px;color:var(--muted)}
 .gallery-upload{margin:20px 0 26px;padding:14px 18px;border:1px solid #c9a9ed60;border-radius:14px;background:#181022;color:#e2d0f2}
 .gallery-upload p{margin:10px 0 0}
+#direct-gallery-upload form:not([hidden]){display:grid;gap:10px;max-width:28rem;margin:14px 0}
+#direct-gallery-upload input{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}
+#direct-gallery-upload button{justify-self:start}
+#direct-gallery-upload [data-sign-out]{margin-top:10px}
+.page-notes form{display:grid;gap:10px;margin-top:16px;justify-items:start}
+.page-notes label{width:100%}
+.page-notes textarea{display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#100b18;color:inherit;font:inherit;border:1px solid #c9a9ed60}
+.page-notes article{margin-top:12px;padding:12px;border:1px solid #c9a9ed60;border-radius:10px}
+.page-notes article p{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}
+.page-notes [data-cancel][hidden]{display:none}
+
 
 
 .timeline-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
@@ -103,6 +114,23 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <div class="gallery-upload">
 <a class="btn primary" href="https://github.com/TorresSamuel/proyecto-aniversario/upload/main/docs/fotos" target="_blank" rel="noopener noreferrer" aria-describedby="gallery-upload-note">Subir fotos <span aria-hidden="true">↗</span></a>
 <p id="gallery-upload-note">El botón abre GitHub. Selecciona tus fotos y pulsa <strong>Commit changes</strong> con tu cuenta de GitHub. Las fotos se guardarán en el sitio y aparecerán aquí para todos cuando se publique la actualización.</p>
+</div>
+<div id="direct-gallery-upload" class="gallery-upload" hidden>
+<h3>Subir fotos</h3>
+<form data-sign-in hidden>
+<label for="gallery-email">Correo</label>
+<input id="gallery-email" name="email" type="email" autocomplete="username" required>
+<label for="gallery-password">Contraseña</label>
+<input id="gallery-password" name="password" type="password" autocomplete="current-password" required>
+<button class="btn primary" type="submit">Iniciar sesión</button>
+</form>
+<form data-upload hidden>
+<label for="gallery-files">Elige fotos de este dispositivo</label>
+<input id="gallery-files" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple required>
+<button class="btn primary" type="submit">Publicar fotos</button>
+</form>
+<p role="status" aria-live="polite"></p>
+<button class="btn" type="button" data-sign-out hidden>Cerrar sesión</button>
 </div>
 <div class="gallery-empty" id="timeline-empty"><h3>Las fotos vendrán pronto</h3><p>Aquí iremos guardando los momentos que queremos volver a mirar.</p></div>
 <div class="timeline-photos" id="timeline-photos"></div>
@@ -583,6 +611,8 @@ function renderTimeline(newPhotos = []) {
   }));
 }
 renderTimeline();
+let uploadedPhotos = [];
+let repositoryPhotos = [];
 async function loadNewPhotos() {
   try {
     const response = await fetch("galeria-fotos.json", {cache:"no-cache"});
@@ -595,12 +625,35 @@ async function loadNewPhotos() {
         src: path.slice(1).split("/").map(encodeURIComponent).join("/"),
         alt: "Foto de nuestra galería"
       }));
-    if (photos.length) renderTimeline(photos);
+    repositoryPhotos = photos;
+    renderTimeline([...uploadedPhotos, ...repositoryPhotos]);
   } catch (error) {
     console.warn("No se pudieron cargar las fotos nuevas de la galería.", error);
   }
 }
 if (location.protocol !== "file:") loadNewPhotos();
+const directUploadConfig = {"url":"https://rakwpogivybyfonilfdv.supabase.co","key":"sb_publishable_6rK6mQUBcZMXRVR-JOZG6g_8GGRHRKM"};
+if (directUploadConfig.url && location.protocol !== "file:") {
+  const panel = byId("direct-gallery-upload");
+  const previousUpload = document.querySelector(".gallery-upload");
+  Promise.all([
+    import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm"),
+    import("./galeria-subida.js"),
+    import("./notas.js")
+  ]).then(async ([{createClient}, {connectGallery}, {connectNotes}]) => {
+    const client = createClient(directUploadConfig.url,directUploadConfig.key);
+    await connectGallery({
+      client, panel,
+      onPhotos(photos) {
+        uploadedPhotos = photos;
+        renderTimeline([...uploadedPhotos, ...repositoryPhotos]);
+      }
+    });
+    panel.hidden = false;
+    previousUpload.hidden = true;
+    connectNotes(client);
+  }).catch(error => console.warn("No se pudo iniciar la subida directa.", error));
+}
 
 
 const routes = new Map([...document.querySelectorAll("[data-route]")].map(section => [section.id,section]));
