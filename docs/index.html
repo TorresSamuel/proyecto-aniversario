@@ -58,9 +58,8 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 .gallery-empty{padding:clamp(24px,6vw,58px);border:1px dashed #c9a9ed70;border-radius:18px;background:#181022}
 .gallery-empty p{margin-top:12px;color:var(--muted)}
 .gallery-upload{margin:20px 0 26px;padding:14px 18px;border:1px solid #c9a9ed60;border-radius:14px;background:#181022;color:#e2d0f2}
-.gallery-upload summary{cursor:pointer;font-weight:700;width:fit-content}
-.gallery-upload p{margin:10px 0}
-.gallery-upload a{color:#f0d8ff;font-weight:700;text-decoration:underline}
+.gallery-upload p{margin:10px 0 0}
+
 
 .timeline-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
 .timeline-photos figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#191122}
@@ -101,11 +100,10 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <section class="section memory-gallery" id="galeria" data-route hidden><div class="wrap">
 <a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a>
 <div class="section-head"><p class="label">Samuel &amp; Valentina</p><h2 class="route-heading" tabindex="-1">Galería</h2><p>Nuestra historia en fotos, desde los primeros recuerdos hasta los más recientes.</p></div>
-<details class="gallery-upload">
-<summary>Subir fotos</summary>
-<p>En GitHub, inicia sesión con una cuenta que tenga acceso de escritura. Selecciona tus fotos JPG, PNG, WebP, GIF o AVIF y pulsa <strong>Commit changes</strong>. Aparecerán aquí cuando se actualice la página.</p>
-<a href="https://github.com/TorresSamuel/proyecto-aniversario/upload/main/docs/fotos" target="_blank" rel="noopener noreferrer">Elegir fotos en GitHub ↗</a>
-</details>
+<div class="gallery-upload">
+<a class="btn primary" href="https://github.com/TorresSamuel/proyecto-aniversario/upload/main/docs/fotos" target="_blank" rel="noopener noreferrer" aria-describedby="gallery-upload-note">Subir fotos <span aria-hidden="true">↗</span></a>
+<p id="gallery-upload-note">El botón abre GitHub. Selecciona tus fotos y pulsa <strong>Commit changes</strong> con tu cuenta de GitHub. Las fotos se guardarán en el sitio y aparecerán aquí para todos cuando se publique la actualización.</p>
+</div>
 <div class="gallery-empty" id="timeline-empty"><h3>Las fotos vendrán pronto</h3><p>Aquí iremos guardando los momentos que queremos volver a mirar.</p></div>
 <div class="timeline-photos" id="timeline-photos"></div>
 </div></section>
