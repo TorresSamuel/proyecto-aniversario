@@ -644,7 +644,7 @@ if (directUploadConfig.url && location.protocol !== "file:") {
     }, panel);
     const akriilaPanel = byId("direct-akriila-upload");
     startPanel({
-      client, panel: akriilaPanel, bucket: "aniversario-fotos", folder: "akriila/",
+      client, panel: akriilaPanel, bucket: "aniversario-fotos", folder: "akriila/", requiresAuth: true,
       onPhotos(photos) {
         const target = byId("akriila-private-photos");
         target.replaceChildren(...photos.map(photo => {
@@ -657,7 +657,7 @@ if (directUploadConfig.url && location.protocol !== "file:") {
     }, akriilaPanel);
     const nsqkPanel = byId("direct-nsqk-upload");
     startPanel({
-      client, panel: nsqkPanel, bucket: "aniversario-fotos", folder: "nsqk/",
+      client, panel: nsqkPanel, bucket: "aniversario-fotos", folder: "nsqk/", requiresAuth: true,
       onPhotos(photos) {
         const target = byId("nsqk-private-photos");
         target.replaceChildren(...photos.map(photo => {
@@ -670,7 +670,7 @@ if (directUploadConfig.url && location.protocol !== "file:") {
     }, nsqkPanel);
     const alvaroPanel = byId("direct-alvaro-upload");
     startPanel({
-      client, panel: alvaroPanel, bucket: "aniversario-fotos", folder: "alvaro/",
+      client, panel: alvaroPanel, bucket: "aniversario-fotos", folder: "alvaro/", requiresAuth: true,
       onPhotos(photos) {
         const target = byId("alvaro-private-photos");
         target.replaceChildren(...photos.map(photo => {
