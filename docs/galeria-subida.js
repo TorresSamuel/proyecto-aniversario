@@ -1,11 +1,11 @@
-const bucket = 'aniversario-fotos';
+const defaultBucket = 'aniversario-fotos';
 const maxBytes = 15 * 1024 * 1024;
 const formats = new Map([
   ['image/jpeg', 'jpg'], ['image/png', 'png'], ['image/webp', 'webp'],
   ['image/gif', 'gif'], ['image/avif', 'avif']
 ]);
 
-export async function connectGallery({ client, panel, onPhotos }) {
+export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '' }) {
   const signIn = panel.querySelector('[data-sign-in]');
   const upload = panel.querySelector('[data-upload]');
   const status = panel.querySelector('[role="status"]');
@@ -14,24 +14,28 @@ export async function connectGallery({ client, panel, onPhotos }) {
   const submit = upload.querySelector('button[type=submit]');
   const loginButton = signIn.querySelector('button[type=submit]');
   const storage = client.storage.from(bucket);
+  const prefix = folder && !folder.endsWith('/') ? folder + '/' : folder;
   let sessionVersion = 0;
 
   async function refresh() {
-    const photos = [];
+    const files = [];
     const limit = 100;
     for (let offset = 0; ; offset += limit) {
-      const { data, error } = await storage.list('', {
+      const { data, error } = await storage.list(prefix, {
         limit, offset, sortBy: { column: 'name', order: 'asc' }
       });
       if (error) throw error;
-      photos.push(...data.filter(file => file.id && /\.(jpg|png|webp|gif|avif)$/i.test(file.name)));
+      files.push(...data.filter(file => file.id && /\.(jpg|png|webp|gif|avif)$/i.test(file.name)));
       if (data.length < limit) break;
     }
-    photos.sort((left, right) => (right.created_at || '').localeCompare(left.created_at || ''));
-    onPhotos(photos.map(file => ({
-      src: storage.getPublicUrl(file.name).data.publicUrl,
-      alt: 'Foto de nuestra galería'
-    })));
+    files.sort((left, right) => (right.created_at || '').localeCompare(left.created_at || ''));
+    const photos = await Promise.all(files.map(async file => {
+      const path = prefix + file.name;
+      const { data, error } = await storage.createSignedUrl(path, 60 * 60);
+      if (error || !data?.signedUrl) return null;
+      return { src: data.signedUrl, alt: 'Foto de nuestros nueve meses' };
+    }));
+    onPhotos(photos.filter(Boolean));
   }
 
   async function updateSession(session) {
@@ -84,7 +88,7 @@ export async function connectGallery({ client, panel, onPhotos }) {
     try {
       for (const file of files) {
         status.textContent = `Subiendo foto ${saved + 1} de ${files.length}…`;
-        const name = `${crypto.randomUUID()}.${formats.get(file.type)}`;
+        const name = prefix + crypto.randomUUID() + '.' + formats.get(file.type);
         const { error } = await storage.upload(name, file, {
           contentType: file.type, upsert: false
         });
@@ -103,14 +107,15 @@ export async function connectGallery({ client, panel, onPhotos }) {
         await refresh();
         if (saved === files.length) status.textContent = saved === 1 ? 'Foto publicada.' : `${saved} fotos publicadas.`;
       } catch {
-        status.textContent = `Se guardaron ${saved} fotos. Recarga la galería para verlas.`;
+        status.textContent = `Se guardaron ${saved} fotos. Recarga el álbum para verlas.`;
       }
     }
   });
 
+  const { data: current } = await client.auth.getSession();
+  await updateSession(current?.session || null);
   client.auth.onAuthStateChange((_event, session) => {
     setTimeout(() => updateSession(session), 0);
   });
   await refresh();
 }
-
