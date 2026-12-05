@@ -1,0 +1,15 @@
+---
+layout: null
+---
+{%- assign extensions = ".jpg,.jpeg,.png,.webp,.gif,.avif" | split: "," -%}
+{%- assign separator = "" -%}
+[
+{%- for file in site.static_files -%}
+  {%- assign folder = file.path | slice: 0, 7 -%}
+  {%- assign extension = file.extname | downcase -%}
+  {%- if folder == "/fotos/" and extensions contains extension -%}
+    {{- separator -}}{{- file.path | jsonify -}}
+    {%- assign separator = "," -%}
+  {%- endif -%}
+{%- endfor -%}
+]

@@ -57,6 +57,11 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 .memory-gallery{background:radial-gradient(ellipse at 85% 12%,#32204d,transparent 56%),#100b18}
 .gallery-empty{padding:clamp(24px,6vw,58px);border:1px dashed #c9a9ed70;border-radius:18px;background:#181022}
 .gallery-empty p{margin-top:12px;color:var(--muted)}
+.gallery-upload{margin:20px 0 26px;padding:14px 18px;border:1px solid #c9a9ed60;border-radius:14px;background:#181022;color:#e2d0f2}
+.gallery-upload summary{cursor:pointer;font-weight:700;width:fit-content}
+.gallery-upload p{margin:10px 0}
+.gallery-upload a{color:#f0d8ff;font-weight:700;text-decoration:underline}
+
 .timeline-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:16px}
 .timeline-photos figure{margin:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:#191122}
 .timeline-photos a{display:block}.timeline-photos img{width:100%;aspect-ratio:4/3;object-fit:contain;background:#100b18;display:block}
@@ -96,6 +101,11 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <section class="section memory-gallery" id="galeria" data-route hidden><div class="wrap">
 <a class="route-return" href="#inicio"><span aria-hidden="true">‹</span> Volver al inicio</a>
 <div class="section-head"><p class="label">Samuel &amp; Valentina</p><h2 class="route-heading" tabindex="-1">Galería</h2><p>Nuestra historia en fotos, desde los primeros recuerdos hasta los más recientes.</p></div>
+<details class="gallery-upload">
+<summary>Subir fotos</summary>
+<p>En GitHub, inicia sesión con una cuenta que tenga acceso de escritura. Selecciona tus fotos JPG, PNG, WebP, GIF o AVIF y pulsa <strong>Commit changes</strong>. Aparecerán aquí cuando se actualice la página.</p>
+<a href="https://github.com/TorresSamuel/proyecto-aniversario/upload/main/docs/fotos" target="_blank" rel="noopener noreferrer">Elegir fotos en GitHub ↗</a>
+</details>
 <div class="gallery-empty" id="timeline-empty"><h3>Las fotos vendrán pronto</h3><p>Aquí iremos guardando los momentos que queremos volver a mirar.</p></div>
 <div class="timeline-photos" id="timeline-photos"></div>
 </div></section>
@@ -530,9 +540,9 @@ const galleryPhotos = [
     "alt": "Selfi con gafas y chaqueta estampada"
   }
 ];
-function renderTimeline() {
+function renderTimeline(newPhotos = []) {
   const entries = galleryPhotos.filter(photo => photo.src).sort((a,b) =>
-    (a.fecha || "9999").localeCompare(b.fecha || "9999"));
+    (a.fecha || "9999").localeCompare(b.fecha || "9999")).concat(newPhotos);
   byId("timeline-empty").hidden = entries.length > 0;
   const formatter = new Intl.DateTimeFormat("es-CO",{dateStyle:"long",timeZone:"UTC"});
   byId("timeline-photos").replaceChildren(...entries.map(photo => {
@@ -560,6 +570,25 @@ function renderTimeline() {
   }));
 }
 renderTimeline();
+async function loadNewPhotos() {
+  try {
+    const response = await fetch("galeria-fotos.json", {cache:"no-cache"});
+    if (!response.ok) return;
+    const paths = await response.json();
+    if (!Array.isArray(paths)) return;
+    const photos = paths
+      .filter(path => typeof path === "string" && path.startsWith("/fotos/"))
+      .map(path => ({
+        src: path.slice(1).split("/").map(encodeURIComponent).join("/"),
+        alt: "Foto de nuestra galería"
+      }));
+    if (photos.length) renderTimeline(photos);
+  } catch (error) {
+    console.warn("No se pudieron cargar las fotos nuevas de la galería.", error);
+  }
+}
+if (location.protocol !== "file:") loadNewPhotos();
+
 
 const routes = new Map([...document.querySelectorAll("[data-route]")].map(section => [section.id,section]));
 function showRoute(moveFocus = false) {
