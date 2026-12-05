@@ -63,6 +63,11 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 #direct-gallery-upload input{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}
 #direct-gallery-upload button{justify-self:start}
 #direct-gallery-upload [data-sign-out]{margin-top:10px}
+#direct-alvaro-upload form:not([hidden]){display:grid;gap:10px;max-width:28rem;margin:14px 0}
+#direct-alvaro-upload input{min-width:0;padding:10px;border-radius:8px;border:1px solid #c9a9ed60;background:#100b18;color:inherit;font:inherit}
+#direct-alvaro-upload button{justify-self:start}
+#direct-alvaro-upload [data-sign-out]{margin-top:10px}
+#alvaro-private-photos{margin-top:18px}
 .page-notes form{display:grid;gap:10px;margin-top:16px;justify-items:start}
 .page-notes label{width:100%}
 .page-notes textarea{display:block;width:100%;margin-top:6px;padding:10px;border-radius:8px;background:#100b18;color:inherit;font:inherit;border:1px solid #c9a9ed60}
@@ -151,7 +156,7 @@ footer{text-align:center;padding:60px 20px;color:var(--muted)}footer strong{disp
 <!-- WEB DE ÁLVARO DÍAZ: configura paginaAnterior al inicio del script. Se habilitarán el visor y el enlace directo. -->
 <p id="chapter-pending">Pendiente de conectar la página original.</p><div class="actions" id="chapter-actions" hidden><button class="btn" id="toggle-preview" aria-expanded="false" aria-controls="chapter-preview">Mostrar la página</button><a class="btn primary" id="open-chapter" target="_blank" rel="noopener noreferrer">Abrir en otra pestaña</a><a class="btn" id="jump-alvaro-photos" href="#nueve-meses">Ir al álbum de fotos</a></div></div></article>
 <iframe class="preview" id="chapter-preview" title="Página del aniversario de nueve meses" referrerpolicy="no-referrer" hidden></iframe>
-<div class="memory-form" id="alvaro-album" tabindex="-1"><h3>Fotos de los nueve meses</h3><p><a class="btn" href="https://orbita-sv-aniversario.wiseghost130.chatgpt.site/#nueve-meses">Abrir el álbum privado</a></p></div>
+<div class="memory-form" id="alvaro-album" tabindex="-1"><h3>Fotos de los nueve meses</h3><p>Este álbum queda separado de la galería principal y solo pueden subir fotos las cuatro cuentas autorizadas.</p><div id="direct-alvaro-upload" class="gallery-upload" hidden><h3>Álbum privado</h3><form data-sign-in hidden><label for="alvaro-email">Correo autorizado</label><input id="alvaro-email" name="email" type="email" autocomplete="username" required><label for="alvaro-password">Contraseña</label><input id="alvaro-password" name="password" type="password" autocomplete="current-password" required><button class="btn primary" type="submit">Iniciar sesión</button></form><form data-upload hidden><label for="alvaro-files">Elige fotos de este dispositivo</label><input id="alvaro-files" name="photos" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple required><button class="btn primary" type="submit">Guardar fotos</button></form><p role="status" aria-live="polite"></p><button class="btn" type="button" data-sign-out hidden>Cerrar sesión</button></div><div class="gallery" id="alvaro-private-photos" aria-label="Fotos privadas de los nueve meses"></div></div>
 </div></section>
 </main>
 <footer><strong>Samuel &amp; Valentina</strong>Por todo lo que viene. ♡</footer>
@@ -613,14 +618,30 @@ function renderTimeline(newPhotos = []) {
 renderTimeline();
 let uploadedPhotos = [];
 let repositoryPhotos = [];
-async function loadNewPhotos() {
-  try {
-    const response = await fetch("galeria-fotos.json", {cache:"no-cache"});
-    if (!response.ok) return;
-    const paths = await response.json();
-    if (!Array.isArray(paths)) return;
-    const photos = paths
-      .filter(path => typeof path === "string" && path.startsWith("/fotos/"))
+async function load    await connectGallery({
+      client, panel,
+      onPhotos(photos) {
+        uploadedPhotos = photos;
+        renderTimeline([...uploadedPhotos, ...repositoryPhotos]);
+      }
+    });
+    const alvaroPanel = byId("direct-alvaro-upload");
+    await connectGallery({
+      client, panel: alvaroPanel, bucket: "aniversario-nsqk", folder: "alvaro/",
+      onPhotos(photos) {
+        const target = byId("alvaro-private-photos");
+        target.replaceChildren(...photos.map(photo => {
+          const card = element("a", "", "photo");
+          card.href = photo.src; card.target = "_blank"; card.rel = "noopener noreferrer";
+          const image = document.createElement("img"); image.src = photo.src; image.alt = photo.alt; image.loading = "lazy";
+          card.append(image); return card;
+        }));
+      }
+    });
+    panel.hidden = false;
+    alvaroPanel.hidden = false;
+    previousUpload.hidden = true;
+    connectNotes(client);ing" && path.startsWith("/fotos/"))
       .map(path => ({
         src: path.slice(1).split("/").map(encodeURIComponent).join("/"),
         alt: "Foto de nuestra galería"
