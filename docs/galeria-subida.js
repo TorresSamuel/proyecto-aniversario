@@ -115,7 +115,14 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
   const { data: current } = await client.auth.getSession();
   await updateSession(current?.session || null);
   client.auth.onAuthStateChange((_event, session) => {
-    setTimeout(() => updateSession(session), 0);
+    setTimeout(async () => {
+      await updateSession(session);
+      if (session) {
+        try { await refresh(); } catch { status.textContent = 'No pudimos cargar el álbum todavía.'; }
+      } else onPhotos([]);
+    }, 0);
   });
-  await refresh();
+  if (current?.session) {
+    try { await refresh(); } catch { status.textContent = 'Inicia sesión para cargar este álbum.'; }
+  } else onPhotos([]);
 }
