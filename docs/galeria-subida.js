@@ -1,8 +1,8 @@
 const defaultBucket = 'aniversario-fotos';
-const maxBytes = 15 * 1024 * 1024;
+const maxBytes = 50 * 1024 * 1024;
 const formats = new Map([
   ['image/jpeg', 'jpg'], ['image/png', 'png'], ['image/webp', 'webp'],
-  ['image/gif', 'gif'], ['image/avif', 'avif']
+  ['image/gif', 'gif'], ['image/avif', 'avif'], ['image/heic', 'heic'], ['image/heif', 'heif']
 ]);
 
 export async function connectGallery({ client, panel, onPhotos, bucket = defaultBucket, folder = '', requiresAuth = false }) {
@@ -37,7 +37,7 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
       const { data, error } = await storage.list(path, {limit, offset, sortBy:{column:'name',order:'asc'}});
       if (error) throw error;
       files.push(...data
-        .filter(file => file.id && /\.(jpg|png|webp|gif|avif)$/i.test(file.name))
+        .filter(file => file.id && /\.(jpg|png|webp|gif|avif|heic|heif)$/i.test(file.name))
         .filter(file => !onlyPrefix || file.name.startsWith(onlyPrefix))
         .map(file => ({file, path:path + file.name})));
       if (data.length < limit) break;
@@ -98,11 +98,11 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
     const files = [...picker.files];
     if (!files.length) return;
     if (files.some(file => !formats.has(file.type) || file.size === 0 || file.size > maxBytes)) {
-      status.textContent = 'Elige fotos JPG, PNG, WebP, GIF o AVIF de hasta 15 MB cada una.';
+      status.textContent = 'Elige fotos JPG, PNG, WebP, GIF, AVIF, HEIC o HEIF de hasta 50 MB cada una.';
       return;
     }
     submit.disabled = true; picker.disabled = true;
-    let saved = 0; let usedFallback = false;
+    let saved = 0; let usedFallback = false; let lastError = '';
     try {
       for (const file of files) {
         status.textContent = `Subiendo foto ${saved + 1} de ${files.length}…`;
@@ -112,11 +112,11 @@ export async function connectGallery({ client, panel, onPhotos, bucket = default
           result = await storage.upload(rootPrefix + filename, file, {contentType:file.type,upsert:false});
           usedFallback = !result.error;
         }
-        if (result.error) throw result.error;
+        if (result.error) { lastError = result.error.message || result.error.name || 'rechazo del almacenamiento'; throw result.error; }
         saved++;
       }
     } catch {
-      status.textContent = `Se guardaron ${saved} de ${files.length} fotos. Selecciona de nuevo las que faltan.`;
+      status.textContent = `Se guardaron ${saved} de ${files.length} fotos. ${lastError ? 'Motivo: ' + lastError : 'Selecciona de nuevo las que faltan.'}`;
     } finally {
       upload.reset(); submit.disabled = false; picker.disabled = false;
     }
